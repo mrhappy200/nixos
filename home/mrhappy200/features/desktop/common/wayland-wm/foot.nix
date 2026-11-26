@@ -21,11 +21,11 @@
         hide-when-typing = "yes";
       };
       colors-dark = {
-        alpha = lib.mkForce 0.45;
+        alpha = lib.mkForce 0.65;
         blur = true;
       };
       colors-light = {
-        alpha = lib.mkForce 0.45;
+        alpha = lib.mkForce 0.65;
         blur = true;
       };
     };

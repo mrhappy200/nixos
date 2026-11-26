@@ -83,9 +83,11 @@ in
         };
 
         scrolling = {
-          direction = "right";
-          column_width = 0.65;
+          direction = "down";
+          column_width = 1;
           follow_focus = true;
+          fullscreen_on_one_column = true;
+          focus_fit_method = 0;
           wrap_focus = true;
         };
 
@@ -96,10 +98,12 @@ in
         gestures = {
           close_max_timeout = 500;
           workspace_swipe_direction_lock = false;
+          workspace_swipe_cancel_ratio = 0.2;
+          workspace_swipe_min_speed_to_force = 10;
           workspace_swipe_forever = true;
           workspace_swipe_touch = true;
           scrolling = {
-            move_snap_to_grid = true;
+            move_snap_to_grid = false;
             move_snap_cursor = false;
           };
         };
@@ -117,9 +121,9 @@ in
             brightness = 1.05;
             contrast = 1;
             noise = 0.03;
-            passes = 4;
-            size = 4;
-            variant = "aurora";
+            passes = 2;
+            size = 8;
+            variant = "kawase";
             vibrancy = 0.08;
             vibrancy_darkness = 1;
             xray = false;
@@ -222,14 +226,14 @@ in
           enabled = true;
           speed = 2.8;
           bezier = "emphasizedDecel";
-          style = "slidevert";
+          style = "slidevert -100%";
         }
         {
           leaf = "specialWorkspaceOut";
           enabled = true;
           speed = 1.2;
           bezier = "emphasizedAccel";
-          style = "slidevert";
+          style = "slidevert -100%";
         }
       ];
 
@@ -384,7 +388,6 @@ in
     // (
       let
         lua = lib.generators.mkLuaInline;
-
         mkBind = modifiers: key: command: {
           _args = [
             (if modifiers == "" then key else "${modifiers} + ${key}")
@@ -509,73 +512,44 @@ in
           # special:default: previous scrolling-layout column
           (mkGesture {
             fingers = 3;
-            direction = "left";
-            action = lua ''
-              function()
-                local special = hl.get_active_special_workspace()
-
-                if special ~= nil and special.name == "special:default" then
-                  hl.dispatch(hl.dsp.layout("move -col"))
-                else
-                  hl.exec_cmd("hyprctl dispatch workspace r-1")
-                end
-              end
-            '';
+            direction = "horizontal";
+            action = "workspace";
           })
 
-          # Three fingers right:
-          # normal workspace: next workspace
-          # special:default: next scrolling-layout column
           (mkGesture {
             fingers = 3;
-            direction = "right";
-            action = lua ''
-              function()
-                local special = hl.get_active_special_workspace()
-
-                if special ~= nil and special.name == "special:default" then
-                  hl.dispatch(hl.dsp.layout("move +col"))
-                else
-                  hl.exec_cmd("hyprctl dispatch workspace r+1")
-                end
-              end
-            '';
+            direction = "vertical";
+            action = "scroll_move";
+            scale = 3;
           })
 
           # Three fingers down: show special:default, but do not hide it if open.
           (mkGesture {
-            fingers = 3;
-            direction = "down";
-            action = lua ''
-              function()
-                local special = hl.get_active_special_workspace()
-
-                if special == nil or special.name ~= "special:default" then
-                  hl.dispatch(hl.dsp.workspace.toggle_special("default"))
-                end
-              end
-            '';
+            fingers = 4;
+            direction = "vertical";
+            action = "special";
+            workspace_name = "default";
           })
 
-          # Three fingers up: hide special:default, otherwise do nothing.
           (mkGesture {
-            fingers = 3;
-            direction = "up";
-            action = lua ''
-              function()
-                local special = hl.get_active_special_workspace()
+            fingers = 4;
+            direction = "left";
+            action = "close";
+          })
 
-                if special ~= nil and special.name == "special:default" then
-                  hl.dispatch(hl.dsp.workspace.toggle_special("default"))
-                end
-              end
-            '';
+          (mkGesture {
+            fingers = 2;
+            direction = "pinch";
+            mods = "CONTROL";
+            action = "cursor_zoom";
+            zoom_level = "live";
           })
 
           # Two-finger pinch out:
           # fullscreen → maximised → default → floating.
           (mkGesture {
             fingers = 2;
+            mods = "SUPER";
             direction = "pinchout";
             action = lua ''
               function()
@@ -590,7 +564,7 @@ in
                   hl.dispatch(hl.dsp.window.fullscreen_state({
                     internal = 1,
                     client = 1,
-                    layout_aware = false,
+                    layout_aware = true,
                   }))
 
                 elseif window.fullscreen == 1 then
@@ -598,7 +572,7 @@ in
                   hl.dispatch(hl.dsp.window.fullscreen_state({
                     internal = 0,
                     client = 0,
-                    layout_aware = false,
+                    layout_aware = true,
                   }))
                   hl.dispatch(hl.dsp.window.float({ action = "disable" }))
 
@@ -618,6 +592,7 @@ in
           # floating → default → maximised → fullscreen.
           (mkGesture {
             fingers = 2;
+            mods = "SUPER";
             direction = "pinchin";
             action = lua ''
               function()
@@ -636,7 +611,7 @@ in
                   hl.dispatch(hl.dsp.window.fullscreen_state({
                     internal = 2,
                     client = 2,
-                    layout_aware = false,
+                    layout_aware = true,
                   }))
 
                 elseif window.floating then
@@ -644,7 +619,7 @@ in
                   hl.dispatch(hl.dsp.window.fullscreen_state({
                     internal = 0,
                     client = 0,
-                    layout_aware = false,
+                    layout_aware = true,
                   }))
                   hl.dispatch(hl.dsp.window.float({ action = "disable" }))
 
@@ -654,7 +629,7 @@ in
                   hl.dispatch(hl.dsp.window.fullscreen_state({
                     internal = 1,
                     client = 1,
-                    layout_aware = false,
+                    layout_aware = true,
                   }))
                 end
               end

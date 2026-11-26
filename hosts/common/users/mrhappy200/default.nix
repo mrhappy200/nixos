@@ -28,6 +28,7 @@ in
       "pipewire"
       "lxd"
       "minecraft"
+      "render"
       "flatpak"
       "mysql"
       "network"
@@ -50,38 +51,26 @@ in
       ++ (lib.splitString "\n" (builtins.readFile ../../../../home/mrhappy200/phonekey.pub))
       ++ (lib.splitString "\n" (builtins.readFile ../../../../home/mrhappy200/guac.pub));
     hashedPasswordFile = config.sops.secrets.mrhappy200-password.path;
-    #password = "123";
     packages = with pkgs; [
       home-manager
-      #lutris
-      #bottles
-      #vulkan-loader
-      #dxvk
       winetricks
-      #freetype
-      #android-studio
-      #wineWow64Packages.waylandFull
     ];
   };
 
-  # Disable to build for pve-nix-vm-1
+  # Default theme (Light) - mkDefault allows specialisations to override it
+  custom-stylix.theme = lib.mkDefault "${pkgs.base16-schemes}/share/themes/gruvbox-light-hard.yaml";
 
   specialisation = {
-    theme-light.configuration = {
-      custom-stylix.theme = "${pkgs.base16-schemes}/share/themes/gruvbox-light-hard.yaml";
-      #custom-stylix.theme = "${pkgs.base16-schemes}/share/themes/atelier-savanna-light.yaml";
-    };
     theme-dark.configuration = {
       custom-stylix.theme = "${pkgs.base16-schemes}/share/themes/gruvbox-dark-hard.yaml";
-      #custom-stylix.theme = "${pkgs.base16-schemes}/share/themes/atelier-savanna.yaml";
     };
   };
+
   custom-stylix = {
     enable = true;
-    cachebuster = "10"; # bump to force rebuild
+    cachebuster = "10";
     width = 2560;
     height = 1440;
-    # svgTemplate defaults to ./BenBulben.svg.template
   };
 
   services.keyd = {
@@ -95,20 +84,19 @@ in
           leftalt = "leftmeta";
           leftmeta = "leftalt";
         };
+        alt = {
+          micmute = "sysrq";
+        };
       };
     };
   };
 
   programs.ydotool.enable = true;
 
-  #environment.persistence = {"/nix/persist".directories = ["/home/mrhappy200/.local/share/bottles"];};
-
   hardware.rtl-sdr.enable = true;
 
   environment.persistence."/persist".users.mrhappy200 = {
     directories = [
-      #    "Android"
-      #    "AndroidStudioProjects"
       ".local/share/PrismLauncher"
     ];
   };
@@ -148,13 +136,9 @@ in
   programs.hyprland = {
     enable = true;
     withUWSM = true;
-    # set the flake package
     package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-    # make sure to also set the portal package, so that they are in sync
     portalPackage =
       inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
-    #package = pkgs.stable.hyprland;
-    #portalPackage = pkgs.stable.xdg-desktop-portal-hyprland;
   };
 
   home-manager.users.mrhappy200 = import ../../../../home/mrhappy200/${config.networking.hostName}.nix;

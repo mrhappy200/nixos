@@ -38,6 +38,8 @@ in
     (push '(tool-bar-lines . 0) default-frame-alist)
     (push '(vertical-scroll-bars . nil) default-frame-alist)
 
+    (add-to-list 'default-frame-alist '(alpha-background . 65))
+
     (setq initial-major-mode 'fundamental-mode
           initial-scratch-message nil)
   '';

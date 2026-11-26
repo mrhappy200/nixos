@@ -12,8 +12,37 @@ let
       (lua dispatcher)
     ];
   };
+
 in
 {
+  wayland.windowManager.hyprland.extraConfig = ''
+      hl.bind("SUPER + F1", function ()
+        local game_mode = (hl.get_config("animations.enabled") == false)
+
+        if game_mode then
+            hl.exec_cmd("hyprctl reload")
+            return
+        end
+
+        hl.config({
+            general = {
+                gaps_in = 0, gaps_out = 0, -- Disable gaps
+                border_size = 0,
+            },
+
+            animations = {
+                enabled = false, -- Disable animations
+            },
+
+            -- Disable blur, shadow and window rounding
+            decoration = {
+                shadow = { enabled = false },
+                blur = { enabled = false },
+                rounding = 0,
+            }
+        })
+    end)
+  '';
   wayland.windowManager.hyprland.settings.bind =
     let
       workspaces = [
@@ -41,6 +70,7 @@ in
       };
     in
     [
+      # Game Mode Toggle
       (mkBind "SUPER + mouse:272" "hl.dsp.window.drag()")
       (mkBind "SUPER + mouse:273" "hl.dsp.window.resize()")
 
@@ -51,12 +81,22 @@ in
         hl.dsp.window.fullscreen({
           action = "toggle",
           mode = "maximized",
+          layout_aware = true,
         })
       '')
       (mkBind "SUPER + SHIFT + f" ''
         hl.dsp.window.fullscreen({
           action = "toggle",
           mode = "fullscreen",
+          layout_aware = true,
+        })
+      '')
+      (mkBind "SUPER + SHIFT +  CONTROL + f" ''
+        hl.dsp.window.fullscreen_state({
+          action = "toggle",
+          layout_aware = true,
+          internal = -1,
+          client = 2,
         })
       '')
       (mkBind "SUPER + SHIFT + space" "hl.dsp.window.float()")
@@ -79,10 +119,10 @@ in
       # Bindings for a scrolling layout
       (mkBind "SUPER + SHIFT + comma" ''hl.dsp.layout("swapcol l")'')
       (mkBind "SUPER + SHIFT + period" ''hl.dsp.layout("swapcol r")'')
-                       
+
       (mkBind "SUPER + SHIFT + minus" ''hl.dsp.layout("colresize -0.1")'')
       (mkBind "SUPER + SHIFT + equal" ''hl.dsp.layout("colresize +0.1")'')
-                      
+
       (mkBind "SUPER + SHIFT + RETURN" ''hl.dsp.layout("promote")'')
 
       (mkBind "SUPER + i" "hl.dsp.window.pseudo()")
